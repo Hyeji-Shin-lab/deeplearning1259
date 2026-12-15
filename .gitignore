@@ -1,0 +1,25 @@
+# 대용량 원시·중간 데이터는 올리지 않는다 (재현은 스크립트로 가능)
+# 주의: pyarrow 문제로 중간 결과가 parquet 가 아니라 csv.gz 로 저장된다.
+experiment/data/raw/*
+!experiment/data/raw/.gitkeep
+!experiment/data/raw/fetch_summary.json
+
+experiment/data/processed/*.gz
+experiment/data/processed/*.parquet
+experiment/data/processed/*.sdf
+
+experiment/logs/*.log
+protein/*.pdbqt
+protein/*_raw.pdb
+
+# 보고서 근거가 되는 집계 결과·그림·도킹 포즈는 반드시 커밋한다
+!experiment/results/
+!experiment/figures/
+
+# 작업 중 만든 백업 폴더
+experiment/results/_backup_main/
+
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store

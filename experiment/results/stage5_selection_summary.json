@@ -1,0 +1,25 @@
+{
+  "input": 2500,
+  "after_hard_filter": 579,
+  "hard_filter_rejections": {
+    "hERG": 1727,
+    "Ames": 872,
+    "용해도": 33,
+    "QED": 527
+  },
+  "hard_filter_criteria": {
+    "herg_max": 0.7,
+    "ames_max": 0.7,
+    "logs_min": -6.0,
+    "qed_min": 0.4
+  },
+  "pareto_objectives": {
+    "cnn_affinity": "max",
+    "TYK2": "max",
+    "selectivity": "max",
+    "Solubility_AqSolDB": "max"
+  },
+  "pareto_front_size": 93,
+  "final_candidates": 20,
+  "admet_ai_used": true
+}

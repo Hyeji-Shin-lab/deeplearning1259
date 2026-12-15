@@ -1,0 +1,13 @@
+{
+  "fetched_at": "2026-12-14 14:56:38",
+  "chembl_version": 37,
+  "JAK3_raw_records": 13711,
+  "JAK3_compounds": 7000,
+  "TYK2_raw_records": 16248,
+  "TYK2_compounds": 5833,
+  "JAK1_raw_records": 19356,
+  "JAK1_compounds": 10194,
+  "JAK2_raw_records": 22936,
+  "JAK2_compounds": 11831,
+  "multitask_rows": 18295
+}

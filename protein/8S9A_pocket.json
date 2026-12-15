@@ -1,0 +1,19 @@
+{
+  "pdb_id": "8S9A",
+  "ligand_resname": "ZSB",
+  "ligand_chain": "A",
+  "ligand_resseq": "901",
+  "pocket_center": [
+    8.679,
+    -37.137,
+    26.03
+  ],
+  "box_size": [
+    19.51,
+    19.08,
+    14.12
+  ],
+  "box_padding": 4.0,
+  "receptor_file": "8S9A_receptor.pdb",
+  "reference_ligand_file": "8S9A_ligand.sdf"
+}

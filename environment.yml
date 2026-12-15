@@ -1,0 +1,19 @@
+name: tyk2
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - rdkit=2024.*
+  - pandas
+  - numpy
+  - pyarrow
+  - scikit-learn
+  - scipy
+  - matplotlib
+  - requests
+  - tqdm
+  - jupyter
+  - pip
+  - pip:
+      # GPU(torch)와 Chemprop은 별도 설치 — README 참고
+      - py3Dmol

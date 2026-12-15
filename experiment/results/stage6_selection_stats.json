@@ -1,0 +1,11 @@
+{
+  "generated": 2000,
+  "after_duplicate_filter": 2000,
+  "after_potency_filter": 1913,
+  "shortlist": 400,
+  "min_tyk2_pchembl": 6.0,
+  "sorted_by": [
+    "selectivity",
+    "TYK2"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "total_compounds": 18295,
+  "n_scaffolds": 6497,
+  "split": {
+    "train": 14636,
+    "val": 1829,
+    "test": 1830
+  },
+  "labels_per_task": {
+    "TYK2": 5833,
+    "JAK1": 10194,
+    "JAK2": 11831,
+    "JAK3": 7000
+  },
+  "split_method": "Bemis-Murcko scaffold split (80/10/10)"
+}
