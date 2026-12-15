@@ -1,0 +1,26 @@
+{
+  "sa_hard_threshold": 6.0,
+  "ad_extrapolation_threshold": 0.4,
+  "by_source": {
+    "BRICS 생성": {
+      "n": 20,
+      "sascore_median": 3.44,
+      "sascore_min": 2.9,
+      "sascore_max": 3.83,
+      "n_hard_to_make": 0,
+      "max_train_similarity_median": 0.332,
+      "max_train_similarity_min": 0.244,
+      "n_outside_domain": 15
+    },
+    "ChEMBL 유래": {
+      "n": 20,
+      "sascore_median": 3.14,
+      "sascore_min": 2.81,
+      "sascore_max": 3.67,
+      "n_hard_to_make": 0,
+      "max_train_similarity_median": 1.0,
+      "max_train_similarity_min": 0.771,
+      "n_outside_domain": 0
+    }
+  }
+}

@@ -17,6 +17,7 @@
   fig7_pareto.png             약효-선택성-ADMET Pareto
   fig8_candidates.png         최종 후보 구조 그리드
   fig9_generated_vs_chembl.png  BRICS 생성 분자 vs ChEMBL 유래 후보
+  fig10_assessment.png        합성 접근성·도메인 적용성
 
 사용법:
     python scripts/09_make_figures.py
@@ -25,6 +26,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -160,10 +162,24 @@ def fig_property_space() -> None:
     for ax, (col, label) in zip(axes, pairs):
         if col not in before.columns or col not in after.columns:
             ax.axis("off"); continue
-        ax.hist(before[col].dropna(), bins=40, color=C["muted"],
-                alpha=0.8, density=True, label="필터 전")
-        ax.hist(after[col].dropna(), bins=40, color=C["main"],
-                alpha=0.7, density=True, label="필터 후")
+        b, a = before[col].dropna(), after[col].dropna()
+        # 라이브러리 전체에는 극단값이 있어 그대로 그리면 분포가 한 줄로 뭉개진다.
+        # 필터가 얼마나 좁혔는지를 보이는 것이 목적이므로,
+        # 필터 후 분포를 기준으로 여유를 두고 x 축을 잡는다.
+        lo = hi = None
+        if len(a):
+            a_lo, a_hi = float(a.min()), float(a.max())
+            pad = 0.6 * (a_hi - a_lo) if a_hi > a_lo else 1.0
+            lo, hi = a_lo - pad, a_hi + pad
+            if len(b):   # 필터 전 데이터가 없는 구간까지 넓히지 않는다
+                lo, hi = max(lo, float(b.min())), min(hi, float(b.max()))
+        bins = np.linspace(lo, hi, 41) if lo is not None and hi > lo else 40
+        ax.hist(b, bins=bins, color=C["muted"], alpha=0.8,
+                density=True, label="필터 전")
+        ax.hist(a, bins=bins, color=C["main"], alpha=0.7,
+                density=True, label="필터 후")
+        if lo is not None and hi > lo:
+            ax.set_xlim(lo, hi)
         ax.set_xlabel(label)
         ax.set_yticks([])
     axes[0].set_ylabel("분포 밀도")
@@ -276,7 +292,7 @@ def fig_pareto() -> None:
     if is_final.any():
         ax.scatter(df.loc[is_final, "selectivity"], df.loc[is_final, "cnn_affinity"],
                    s=42, color=C["accent"], label="최종 후보", zorder=3)
-    ax.set_xlabel("TYK2 선택성 (TYK2 − max JAK)")
+    ax.set_xlabel("TYK2 선택성 (TYK2 - max JAK)")
     ax.set_ylabel("GNINA CNN affinity")
     ax.set_title("약효 vs 선택성 — Pareto 선정")
     ax.legend(fontsize=9)
@@ -328,7 +344,7 @@ def fig_generated() -> None:
 
     panels: list[tuple[str, pd.Series, pd.Series]] = []
     for col, title in [("TYK2", "TYK2 예측 pIC50"),
-                       ("selectivity", "선택성 (TYK2 − max JAK)")]:
+                       ("selectivity", "선택성 (TYK2 - max JAK)")]:
         if col in ref.columns and col in gen.columns:
             panels.append((title, ref[col], gen[col]))
 
@@ -366,11 +382,68 @@ def fig_generated() -> None:
     save(fig, "fig9_generated_vs_chembl.png")
 
 
+
+
+def fig_assessment() -> None:
+    """합성 접근성과 도메인 적용성 — 후보가 정말 새롭고 만들 수 있는가."""
+    src = RESULTS / "stage7_assessment.csv"
+    if not src.exists():
+        raise FileNotFoundError("stage7_assessment.csv 가 없습니다")
+    df = pd.read_csv(src)
+    groups = list(df["source"].unique())
+    if not groups:
+        raise ValueError("source 열이 비어 있습니다")
+
+    fig, axes = plt.subplots(1, 3, figsize=(14, 4.0))
+    rng = np.random.default_rng(0)
+    colors = {groups[0]: C["muted"]}
+    if len(groups) > 1:
+        colors[groups[1]] = C["accent"]
+
+    for ax, (col, title, line) in zip(
+            axes[:2],
+            [("sascore", "합성 접근성 (SAscore)\n낮을수록 만들기 쉽다", 6.0),
+             ("max_train_similarity",
+              "학습셋과의 최대 유사도\n낮을수록 모델이 외삽한 것", 0.4)]):
+        for i, g in enumerate(groups):
+            v = pd.to_numeric(df.loc[df["source"] == g, col],
+                              errors="coerce").dropna()
+            if v.empty:
+                continue
+            x = i + rng.uniform(-0.09, 0.09, len(v))
+            ax.scatter(x, v, s=34, alpha=0.75, color=colors.get(g, C["main"]),
+                       edgecolor="white", linewidth=0.5, zorder=3)
+            ax.hlines(v.median(), i - 0.22, i + 0.22, color=C["main"],
+                      lw=2.2, zorder=4)
+        ax.axhline(line, color=C["bad"], ls="--", lw=1.2, zorder=2)
+        ax.set_xticks(range(len(groups)))
+        ax.set_xticklabels(groups, fontsize=9)
+        ax.set_title(title, fontsize=10)
+        ax.margins(x=0.3)
+
+    ax = axes[2]
+    for g in groups:
+        sub = df[df["source"] == g]
+        ax.scatter(sub["max_train_similarity"], sub["selectivity"], s=40,
+                   alpha=0.8, color=colors.get(g, C["main"]),
+                   edgecolor="white", linewidth=0.5, label=g)
+    ax.axvline(0.4, color=C["bad"], ls="--", lw=1.2)
+    ax.set_xlabel("학습셋과의 최대 유사도")
+    ax.set_ylabel("선택성 (TYK2 - max JAK)")
+    ax.set_title("새로움과 선택성의 관계", fontsize=10)
+    ax.legend(fontsize=9)
+
+    fig.suptitle("최종 후보의 합성 접근성과 도메인 적용성", fontsize=13)
+    fig.tight_layout()
+    save(fig, "fig10_assessment.png")
+
+
 def main() -> int:
     print("그림 생성 중...")
     for fn in [fig_funnel, fig_attrition, fig_property_space,
                fig_model_comparison, fig_selectivity, fig_docking,
-               fig_pareto, fig_candidates, fig_generated]:
+               fig_pareto, fig_candidates, fig_generated,
+               fig_assessment]:
         try:
             fn()
         except Exception as e:  # noqa: BLE001
@@ -384,6 +457,19 @@ def main() -> int:
         json.dumps({"figures": made}, indent=2, ensure_ascii=False),
         encoding="utf-8")
     print(f"\n{len(made)}장 생성 완료 -> experiment/figures/")
+
+    # skill/ 은 그것만으로 보고서를 쓸 수 있어야 한다(교수가 skill 만 올려 재현한다).
+    # 그림을 여기로 복사하지 않으면, 보고서를 쓰는 모델이 없는 그림을 제 손으로
+    # 다시 그린다. 실제로 fig10 이 그렇게 다른 그림으로 바뀐 적이 있다.
+    skill_figs = ROOT / "skill" / "figures"
+    skill_figs.mkdir(parents=True, exist_ok=True)
+    copied = 0
+    for name in made:
+        src, dst = FIG / name, skill_figs / name
+        if src.exists():
+            shutil.copyfile(src, dst)
+            copied += 1
+    print(f"{copied}장을 skill/figures/ 에 복사했습니다.")
     return 0
 
 
