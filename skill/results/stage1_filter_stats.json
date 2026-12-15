@@ -1,0 +1,35 @@
+{
+  "input_compounds": 2897819,
+  "passed": 1158838,
+  "pass_rate": 0.3999,
+  "rejected_by": {
+    "substructure": 607144,
+    "mw": 558077,
+    "logp": 387168,
+    "tpsa": 53579,
+    "rings": 40048,
+    "rotb": 39922,
+    "element": 15257,
+    "hba": 14465,
+    "heavy": 11218,
+    "hbd": 10336,
+    "charge": 1766,
+    "parse_error": 1
+  },
+  "criteria": {
+    "mw_min": 250.0,
+    "mw_max": 550.0,
+    "logp_min": -1.0,
+    "logp_max": 5.0,
+    "hbd_max": 5,
+    "hba_max": 10,
+    "tpsa_max": 140.0,
+    "rotb_max": 10,
+    "heavy_min": 17,
+    "heavy_max": 40,
+    "rings_min": 2,
+    "max_charge": 1
+  },
+  "elapsed_sec": 2226.2,
+  "workers": 8
+}

@@ -1,0 +1,13 @@
+{
+  "figures": [
+    "fig1_funnel.png",
+    "fig2_filter_attrition.png",
+    "fig3_property_space.png",
+    "fig4_model_comparison.png",
+    "fig5_selectivity.png",
+    "fig6_docking.png",
+    "fig7_pareto.png",
+    "fig8_candidates.png",
+    "fig9_generated_vs_chembl.png"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "model": "RandomForest-ECFP4",
+  "per_task": {
+    "TYK2": {
+      "n_train": 4801,
+      "n_test": 500,
+      "rmse": 0.827,
+      "r2": 0.58
+    },
+    "JAK1": {
+      "n_train": 8242,
+      "n_test": 963,
+      "rmse": 0.661,
+      "r2": 0.736
+    },
+    "JAK2": {
+      "n_train": 9492,
+      "n_test": 1158,
+      "rmse": 0.753,
+      "r2": 0.656
+    },
+    "JAK3": {
+      "n_train": 5667,
+      "n_test": 663,
+      "rmse": 0.842,
+      "r2": 0.545
+    }
+  }
+}

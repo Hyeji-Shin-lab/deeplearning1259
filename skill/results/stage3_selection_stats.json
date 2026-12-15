@@ -1,0 +1,10 @@
+{
+  "input": 20000,
+  "after_potency_filter": 16688,
+  "shortlist": 2500,
+  "min_tyk2_pchembl": 6.0,
+  "sorted_by": [
+    "selectivity",
+    "TYK2"
+  ]
+}

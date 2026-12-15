@@ -1,0 +1,8 @@
+{
+  "input": 1158838,
+  "reference_actives": 4214,
+  "min_pchembl": 7.0,
+  "kept": 20000,
+  "similarity_cutoff": 0.395061731338501,
+  "similarity_max": 1.0
+}

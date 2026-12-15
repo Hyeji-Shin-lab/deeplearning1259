@@ -1,0 +1,24 @@
+{
+  "method": "RDKit BRICS recombination",
+  "seed_molecules": 20,
+  "brics_fragments": 33,
+  "attempts": 4476,
+  "generated": 2000,
+  "property_filter": {
+    "mw": [
+      250,
+      550
+    ],
+    "logp": [
+      -1,
+      5
+    ],
+    "hbd": 5,
+    "hba": 10,
+    "tpsa": 140,
+    "rotb": 10,
+    "qed": 0.35
+  },
+  "novel_vs_known_actives": 2000,
+  "novel_scaffolds": 2000
+}

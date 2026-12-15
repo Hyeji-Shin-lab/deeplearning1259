@@ -23,30 +23,43 @@ description: TYK2 알로스테릭 억제제 가상 스크리닝 결과를 바탕
 
 ## 2. 읽어야 할 데이터
 
+**이 `skill/` 폴더만으로 보고서를 쓸 수 있다.** 다른 폴더가 없어도 된다.
+
+```
+skill/
+  SKILL.md             이 지침
+  results_summary.md   모든 수치 요약  <- 가장 먼저 읽는다
+  figures/             보고서에 넣을 그림 9장
+  results/             수치의 원본 파일
+```
+
 `skill/results_summary.md` 에 모든 수치가 정리되어 있다. 이것을 먼저 읽는다.
-원본이 필요하면 아래를 참조한다.
+원본이 필요하면 `skill/results/` 의 아래 파일을 참조한다.
 
 | 파일 | 내용 |
 |---|---|
-| `experiment/results/stage1_filter_stats.json` | 1차 필터 통과·탈락 수, 탈락 사유, 기준값 |
-| `experiment/results/qsar_split_stats.json` | 학습셋 규모, scaffold split 결과 |
-| `experiment/results/qsar_baseline_metrics.json` | Random Forest 베이스라인 RMSE·R² |
-| `experiment/results/chemprop_metrics.json` | Chemprop D-MPNN 성능 |
-| `experiment/results/stage2_similarity_stats.json` | 유사도 선별 결과 |
-| `experiment/results/stage3_selection_stats.json` | 도킹 후보 선정 기준과 수 |
-| `experiment/results/stage4_docking_scores.csv` | 화합물별 도킹 점수 |
-| `experiment/results/stage5_selection_summary.json` | 하드 필터·Pareto 선정 요약 |
-| `experiment/results/stage5_final_candidates.csv` | 최종 후보 목록과 속성 |
-| `experiment/results/stage6_generation_stats.json` | 신규 구조 생성 통계 |
-| `experiment/results/stage6_selection_stats.json` | 생성 분자 예측·선별 결과 |
-| `experiment/results/stage4_gen_docking_scores.csv` | 생성 분자 도킹 점수 |
-| `experiment/results/stage5_gen_selection_summary.json` | 생성 분자 하드 필터·Pareto 요약 |
-| `experiment/results/stage5_gen_final_candidates.csv` | 생성 분자 최종 후보 |
-| `protein/8S9A_pocket.json` | 타겟 포켓 좌표와 기준 리간드 |
+| `stage1_filter_stats.json` | 1차 필터 통과·탈락 수, 탈락 사유, 기준값 |
+| `qsar_split_stats.json` | 학습셋 규모, scaffold split 결과 |
+| `qsar_baseline_metrics.json` | Random Forest 베이스라인 RMSE·R² |
+| `chemprop_metrics.json` | Chemprop D-MPNN 성능 |
+| `stage2_similarity_stats.json` | 유사도 선별 결과 |
+| `stage3_selection_stats.json` | 도킹 후보 선정 기준과 수 |
+| `stage4_docking_scores.csv` | 화합물별 도킹 점수 |
+| `stage5_selection_summary.json` | 하드 필터·Pareto 선정 요약 |
+| `stage5_final_candidates.csv` | 최종 후보 목록과 속성 |
+| `stage6_generation_stats.json` | 신규 구조 생성 통계 |
+| `stage6_selection_stats.json` | 생성 분자 예측·선별 결과 |
+| `stage4_gen_docking_scores.csv` | 생성 분자 도킹 점수 |
+| `stage5_gen_selection_summary.json` | 생성 분자 하드 필터·Pareto 요약 |
+| `stage5_gen_final_candidates.csv` | 생성 분자 최종 후보 |
 
 `_gen` 이 붙은 파일은 BRICS 로 생성한 신규 구조를 같은 파이프라인에 다시
 통과시킨 결과다. 붙지 않은 파일은 ChEMBL 유래 화합물의 결과다. 두 계열의
 수치를 섞지 않는다.
+
+파이프라인을 만든 코드는 저장소의 `scripts/` 에 있고, 단계별 실행 순서와
+각 단계의 결과 수치는 `RUNBOOK.md` 에 정리되어 있다. 보고서 작성에는
+필요하지 않지만, 방법 서술을 확인할 때 참조할 수 있다.
 
 ## 3. 보고서 구성 (분량은 상한)
 
@@ -77,6 +90,12 @@ description: TYK2 알로스테릭 억제제 가상 스크리닝 결과를 바탕
 - **그림 2~7** 을 배치하고, 각 그림마다 **설명은 2~3문장**만 붙인다.
 - 모델 성능 비교는 표로 제시한다 (RF vs Chemprop, 타겟별 RMSE·R²).
 - 단계별 화합물 수 변화는 그림 1을 참조하게 하고 본문에서 반복하지 않는다.
+- 후보를 좁힌 근거가 **세 축 모두**에서 드러나게 쓴다. 한 축이라도 빠지면 안 된다.
+  - **약효**: GNINA 도킹의 CNN score·CNN affinity·Vina affinity
+  - **물리화학적 성질**: 용해도(Solubility_AqSolDB), logP, 분자량, TPSA, QED
+  - **ADMET**: hERG 저해, Ames 변이원성 등 ADMET-AI 예측
+  각 축에서 몇 개가 탈락했는지는 `stage5_selection_summary.json` 의
+  `hard_filter_rejections` 를 표로 제시한다.
 
 ### 5. 최종 후보 — 2~3장 (보고서 필수 항목 3)
 - **그림 8(구조 그리드)** 을 배치한다.
@@ -120,7 +139,8 @@ description: TYK2 알로스테릭 억제제 가상 스크리닝 결과를 바탕
 
 ## 5. 그림 배치
 
-`experiment/figures/` 의 파일을 쓴다. 각 그림은 **한 번만** 쓴다.
+`skill/figures/` 의 파일을 쓴다. 각 그림은 **한 번만** 쓴다.
+모든 그림은 matplotlib 으로 생성했다.
 
 | 파일 | 위치 | 설명 길이 |
 |---|---|---|
