@@ -94,6 +94,18 @@ FORBIDDEN = [
     (r"수소\s*결합\s*수용체와\s*상호작용", "화학적으로 틀린 서술"),
 ]
 
+# 요약의 "데이터 수집" 표는 활성 기록과 고유 화합물을 나눠 싣는다. 둘을 바꿔 쓰면 틀린다.
+UNIQUE_COUNTS = ["5,833", "5833", "10,194", "10194", "11,831", "11831", "7,000"]
+RECORD_COUNTS = ["16,248", "16248", "19,356", "22,936", "13,711"]
+
+# 읽어서 새로 아는 것이 없는 문장
+EMPTY_PATTERNS = [
+    r"화합물마다\s*[^\s,]{0,6}\s*값",          # "화합물마다 다양한/상이한/다른 값"
+    r"각각\s*다른\s*값을\s*보였",
+    r"다양한\s*값을\s*(나타냈|보였|가졌)",
+    r"값이\s*(서로\s*)?달랐",
+]
+
 
 def collect_text(doc) -> tuple[str, list[tuple[str, str]]]:
     """본문과 표의 글을 모은다. (전체글, [(출처, 문장)])"""
@@ -164,6 +176,24 @@ def main() -> int:
         if re.search(pat, whole):
             fails.append(f"[금지] {label}")
 
+    # 6a1. 고유 화합물 수를 '활성 기록' 이라고 부르지 않았는지
+    for src, t in units:
+        if "활성 기록" not in t:
+            continue
+        has_unique = any(n in t for n in UNIQUE_COUNTS)
+        has_record = any(n in t for n in RECORD_COUNTS)
+        if has_unique and not has_record:
+            fails.append(
+                f"[용어 혼동] 고유 화합물 수를 '활성 기록' 으로 썼다. "
+                f"TYK2 는 활성 기록 16,248건 / 고유 화합물 5,833개다. ({src}) {t[:80]}")
+
+    # 6a2. 빈 문장
+    for pat in EMPTY_PATTERNS:
+        rx = re.compile(pat)
+        for src, t in units:
+            if rx.search(t):
+                fails.append(f"[빈 문장] ({src}) {t[:90]}")
+
     # 6b. 오타
     for wrong, right in TYPOS:
         for src, t in units:
@@ -192,10 +222,22 @@ def main() -> int:
         fails.append(f"[skill 오염] 새로 만든 파일이 있다: {', '.join(extra)}  "
                      f"-> ../report/ 로 옮기거나 지운다.")
 
-    # 8. 분량 (경고만)
-    n_para = len([1 for s, _ in units if s == "본문"])
-    if n_para > 120:
-        warns.append(f"본문 문단이 {n_para}개로 많다. 20장을 넘지 않는지 확인한다.")
+    # 8. 분량 — 소절이 늘면 여백이 늘어 쪽수가 불어난다. 글자 수로 가늠한다.
+    body = [t for s, t in units if s == "본문"]
+    n_char = sum(len(t) for t in body
+                 if not re.match(r"\s*(그림|표)\s*\d+\.", t))
+    if n_char > 6500:
+        fails.append(f"[분량] 본문이 {n_char:,}자다. 6,500자 이내로 줄인다. "
+                     f"(약 12~14장에 해당한다. 설명을 표로 옮기거나 문장을 줄인다.)")
+
+    subs = [p.text.strip() for p in doc.paragraphs
+            if p.style.name.startswith("Heading")
+            and re.match(r"\s*[567]\.\d", p.text.strip())]
+    if subs:
+        fails.append(f"[소절] 5·6·7장에 소절 제목을 만들지 않는다: {', '.join(subs)}")
+
+    seen = set()
+    fails = [f for f in fails if not (f in seen or seen.add(f))]
 
     print("=" * 60)
     if fails:
