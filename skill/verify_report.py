@@ -24,6 +24,11 @@ import sys
 import unicodedata
 from pathlib import Path
 
+# UTF-8 출력 설정
+if sys.stdout.encoding != 'utf-8':
+    import io
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+
 try:
     from docx import Document
 except ImportError:
@@ -78,6 +83,14 @@ REQUIRED = [
     (r"ZINC|Enamine", "편향 완화 방안"),
     (r"RTX|계산\s*자원|계산자원", "계산 자원 제약"),
     (r"matplotlib", "그림을 matplotlib 으로 그렸다는 서술"),
+    # 기준값·개수에는 왜 그 값인지가 함께 적혀야 한다 ("선택한 값의 근거" 표)
+    (r"Lipinski|리핀스키", "1차 필터 기준의 근거 (Lipinski 규칙)"),
+    (r"Veber|베버", "1차 필터 기준의 근거 (Veber 규칙)"),
+    (r"100\s*nM", "pChEMBL 7.0 이 100 nM 이라는 설명"),
+    (r"1\s*[μu]M|1\s*마이크로몰", "pIC50 6.0 이 1 μM 이라는 설명"),
+    (r"3\.4\s*시간|약\s*3\.4", "도킹 2,500개에 걸린 시간 (계산량 근거)"),
+    (r"확률", "hERG·Ames 가 확률값이라는 설명"),
+    (r"선택성.{0,20}정렬|정렬하여 상위 20", "최종 20개를 고른 방식"),
 ]
 
 # 실제로 났던 오타. 표 안의 글자에서도 찾는다.
@@ -92,6 +105,9 @@ FORBIDDEN = [
     (r"QSPR", "QSAR 을 QSPR 로 잘못 씀"),
     (r"촉매\s*도메인에\s*TAK", "8S9A 를 촉매 도메인이라고 씀"),
     (r"수소\s*결합\s*수용체와\s*상호작용", "화학적으로 틀린 서술"),
+    # 0.395 는 2만 개를 자른 결과이지 선별 기준이 아니다
+    (r"0\.395\s*(이상|초과)[^\n]{0,30}(선별|추출|골라)", "0.395 를 선별 기준처럼 씀"),
+    (r"유사도[^\n]{0,12}0\.395\s*이상인\s*화합물", "0.395 를 선별 기준처럼 씀"),
 ]
 
 # 요약의 "데이터 수집" 표는 활성 기록과 고유 화합물을 나눠 싣는다. 둘을 바꿔 쓰면 틀린다.
@@ -241,13 +257,13 @@ def main() -> int:
 
     print("=" * 60)
     if fails:
-        print(f"검사 실패 — 고쳐야 할 항목 {len(fails)}개\n")
+        print(f"검사 실패 - 고쳐야 할 항목 {len(fails)}개\n")
         for f in fails:
-            print("  ✗ " + f)
+            print("  x " + f)
         print("\n위 문장을 고쳐 ../report/report.docx 를 다시 저장하고,")
         print("이 스크립트를 다시 실행한다. 통과할 때까지 되풀이한다.")
     else:
-        print("검사 통과 — 지침 위반을 찾지 못했다.")
+        print("검사 통과 - 지침 위반을 찾지 못했다.")
     for w in warns:
         print("  ! " + w)
     print("=" * 60)
