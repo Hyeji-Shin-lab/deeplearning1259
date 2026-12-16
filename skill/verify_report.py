@@ -1,0 +1,186 @@
+"""
+verify_report.py — 보고서가 지침을 지켰는지 기계로 검사한다.
+
+사람이 눈으로 훑는 대신 코드가 잡아낸다. 보고서를 저장한 뒤 반드시 실행한다.
+
+    python verify_report.py
+
+실패 항목이 있으면 그 문장을 고쳐 다시 저장하고, 통과할 때까지 되풀이한다.
+이 스크립트는 skill/ 폴더에서 실행하며, ../report/report.docx 를 검사한다.
+
+검사하는 것
+  1. 지침 문장이 보고서에 새어 나왔는지 (가장 자주 생기는 문제)
+  2. 한자가 섞였는지 (화합물 -> 化合物 같은 혼입)
+  3. 그림이 10장 모두, 1~10 순서로 들어갔는지
+  4. 본문 글자 크기가 11pt 인지
+  5. 반드시 있어야 할 말이 있는지 / 있으면 안 되는 말이 없는지
+  6. skill/ 폴더에 새 파일을 만들지 않았는지
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+import unicodedata
+from pathlib import Path
+
+try:
+    from docx import Document
+except ImportError:
+    print("python-docx 가 없습니다. pip install python-docx 후 다시 실행하세요.")
+    sys.exit(2)
+
+HERE = Path(__file__).resolve().parent
+REPORT = HERE.parent / "report" / "report.docx"
+
+# skill/ 에 원래부터 있어야 하는 것. 이 밖의 파일은 보고서를 쓰며 만든 것이다.
+SKILL_ALLOWED = {"SKILL.md", "results_summary.md", "verify_report.py",
+                 "README.md", ".gitkeep", "figures", "results"}
+
+# 지침을 그대로 옮겨 적었을 때 나타나는 말투.
+# 보고서는 연구를 설명하는 글이지, 작성 규칙을 설명하는 글이 아니다.
+LEAK_PATTERNS = [
+    (r"되풀이(해|하여)?\s*(서술|기술)하지\s*않는다", "작성 규칙 서술"),
+    (r"(표에|같은 표에)\s*섞지\s*않", "작성 규칙 서술"),
+    (r"결론을\s*끌어내지\s*않는다", "작성 규칙 서술"),
+    (r"넣지\s*않는다", "작성 규칙 서술"),
+    (r"(그대로|만)\s*(쓴다|적는다|표기한다|따랐다|따른다)", "작성 규칙 서술"),
+    (r"음차(하지|나)", "작성 규칙 서술"),
+    (r"변명하듯", "작성 규칙 서술"),
+    (r"구조\s*특징\s*절", "내부 자료 이름 노출"),
+    (r"값\s*범위\s*절", "내부 자료 이름 노출"),
+    (r"results_summary", "내부 자료 이름 노출"),
+    (r"한계로\s*반드시", "내부 자료 이름 노출"),
+    (r"SKILL\.md", "내부 자료 이름 노출"),
+    (r"아래와\s*같이\s*(설명|기술)한다\.", "할 일을 예고하는 문장"),
+    (r"(설명|기술|제시)한다\.\s*$", "할 일을 예고하는 문장"),
+]
+
+# 결합 양상은 계산하지 않았다. 추측해 쓰면 근거 없는 주장이 된다.
+SPECULATION_PATTERNS = [
+    r"수소\s*결합을?\s*형성",
+    r"소수성\s*상호작용",
+    r"것으로\s*보인다",
+    r"것으로\s*추정",
+    r"기인한\s*것으로",
+    r"잔기와\s*(의)?\s*상호작용",
+    r"포켓\s*내\s*.{0,10}상호작용",
+]
+
+REQUIRED = [
+    (r"deucravacitinib", "약물명 deucravacitinib"),
+    (r"JH2", "JH2 유사효소 도메인 언급"),
+    (r"1\.82", "ChEMBL 후보 선택성 하한 1.82"),
+    (r"CHEMBL5774805", "활성 최고 화합물"),
+    (r"Breaking of Retrosynthetically", "BRICS 정확한 약어"),
+    (r"SAscore", "합성 접근성"),
+    (r"13개", "학습셋에 포함된 후보 13개"),
+    (r"ZINC|Enamine", "편향 완화 방안"),
+    (r"RTX|계산\s*자원|계산자원", "계산 자원 제약"),
+]
+
+FORBIDDEN = [
+    (r"데우크라바", "약물명 한글 음차"),
+    (r"QSPR", "QSAR 을 QSPR 로 잘못 씀"),
+    (r"촉매\s*도메인에\s*TAK", "8S9A 를 촉매 도메인이라고 씀"),
+    (r"수소\s*결합\s*수용체와\s*상호작용", "화학적으로 틀린 서술"),
+]
+
+
+def collect_text(doc) -> tuple[str, list[tuple[str, str]]]:
+    """본문과 표의 글을 모은다. (전체글, [(출처, 문장)])"""
+    units: list[tuple[str, str]] = []
+    for p in doc.paragraphs:
+        t = p.text.strip()
+        if t:
+            units.append(("본문", t))
+    for tb in doc.tables:
+        for row in tb.rows:
+            for cell in row.cells:
+                t = cell.text.strip()
+                if t:
+                    units.append(("표", t))
+    return "\n".join(u[1] for u in units), units
+
+
+def main() -> int:
+    if not REPORT.exists():
+        print(f"보고서가 없습니다: {REPORT}")
+        return 2
+    doc = Document(REPORT)
+    whole, units = collect_text(doc)
+    fails: list[str] = []
+    warns: list[str] = []
+
+    # 1. 지침 문장 누출
+    for pat, why in LEAK_PATTERNS:
+        rx = re.compile(pat)
+        for src, t in units:
+            if rx.search(t):
+                fails.append(f"[지침 누출 / {why}] ({src}) {t[:90]}")
+
+    # 2. 한자 혼입 (한글 보고서에 한자가 섞이면 혼입이다)
+    for src, t in units:
+        han = sorted({c for c in t if unicodedata.name(c, "").startswith("CJK UNIFIED")})
+        if han:
+            fails.append(f"[한자 혼입 {''.join(han)}] ({src}) {t[:90]}")
+
+    # 3. 결합 양상 추측
+    for pat in SPECULATION_PATTERNS:
+        rx = re.compile(pat)
+        for src, t in units:
+            if rx.search(t):
+                fails.append(f"[근거 없는 추측] ({src}) {t[:90]}")
+
+    # 4. 그림
+    nums = [int(m.group(1)) for p in doc.paragraphs
+            if (m := re.match(r"\s*그림\s*(\d+)\.", p.text))]
+    n_img = len([r for r in doc.part.rels.values() if "image" in r.reltype])
+    if n_img != 10:
+        fails.append(f"[그림] 문서에 삽입된 그림이 {n_img}장이다. 10장이어야 한다.")
+    if nums != sorted(nums) or nums != list(range(1, len(nums) + 1)):
+        fails.append(f"[그림] 번호가 1~10 순서가 아니다: {nums}")
+    if len(nums) != 10:
+        fails.append(f"[그림] 그림 설명이 {len(nums)}개다. 10개여야 한다.")
+
+    # 5. 본문 글자 크기
+    size = doc.styles["Normal"].font.size
+    if size is None or round(size.pt, 1) != 11.0:
+        fails.append(f"[글자 크기] 본문이 11pt 가 아니다: {size.pt if size else '지정 없음'}")
+
+    # 6. 필수 / 금지
+    for pat, label in REQUIRED:
+        if not re.search(pat, whole):
+            fails.append(f"[빠짐] {label} 이(가) 보고서에 없다.")
+    for pat, label in FORBIDDEN:
+        if re.search(pat, whole):
+            fails.append(f"[금지] {label}")
+
+    # 7. skill 폴더 오염
+    extra = [p.name for p in HERE.iterdir() if p.name not in SKILL_ALLOWED]
+    if extra:
+        fails.append(f"[skill 오염] 새로 만든 파일이 있다: {', '.join(extra)}  "
+                     f"-> ../report/ 로 옮기거나 지운다.")
+
+    # 8. 분량 (경고만)
+    n_para = len([1 for s, _ in units if s == "본문"])
+    if n_para > 120:
+        warns.append(f"본문 문단이 {n_para}개로 많다. 20장을 넘지 않는지 확인한다.")
+
+    print("=" * 60)
+    if fails:
+        print(f"검사 실패 — 고쳐야 할 항목 {len(fails)}개\n")
+        for f in fails:
+            print("  ✗ " + f)
+        print("\n위 문장을 고쳐 ../report/report.docx 를 다시 저장하고,")
+        print("이 스크립트를 다시 실행한다. 통과할 때까지 되풀이한다.")
+    else:
+        print("검사 통과 — 지침 위반을 찾지 못했다.")
+    for w in warns:
+        print("  ! " + w)
+    print("=" * 60)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -23,3 +23,9 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 .DS_Store
+
+# 보고서 세대별 로컬 보관 (git 이력과 태그에 이미 보존되므로 커밋하지 않는다)
+archive/
+
+# Word 임시 잠금 파일
+~$*
