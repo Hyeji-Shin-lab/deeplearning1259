@@ -77,6 +77,14 @@ REQUIRED = [
     (r"13개", "학습셋에 포함된 후보 13개"),
     (r"ZINC|Enamine", "편향 완화 방안"),
     (r"RTX|계산\s*자원|계산자원", "계산 자원 제약"),
+    (r"matplotlib", "그림을 matplotlib 으로 그렸다는 서술"),
+]
+
+# 실제로 났던 오타. 표 안의 글자에서도 찾는다.
+TYPOS = [
+    ("멀태태스크", "멀티태스크"),
+    ("멀티테스크", "멀티태스크"),
+    ("스캐폴드스플릿", "scaffold split"),
 ]
 
 FORBIDDEN = [
@@ -155,6 +163,28 @@ def main() -> int:
     for pat, label in FORBIDDEN:
         if re.search(pat, whole):
             fails.append(f"[금지] {label}")
+
+    # 6b. 오타
+    for wrong, right in TYPOS:
+        for src, t in units:
+            if wrong in t:
+                fails.append(f"[오타] '{wrong}' -> '{right}' ({src}) {t[:70]}")
+
+    # 6c. 표 요건
+    heads = [" ".join(c.text.strip() for c in tb.rows[0].cells) for tb in doc.tables]
+    if not any("SAscore" in h for h in heads):
+        fails.append("[표 빠짐] 합성 접근성과 도메인 적용성 표가 없다. "
+                     "두 계열을 비교하는 표를 6장에 넣는다.")
+    if not any("RF RMSE" in h or "Chemprop" in h for h in heads):
+        fails.append("[표 빠짐] 모델 성능 비교 표가 없다.")
+    for tb, h in zip(doc.tables, heads):
+        if re.search(r"\bID\b|chembl_id", h) and "gen_id" not in h:
+            if len(tb.rows) > 11:
+                fails.append(f"[표 과다] 최종 후보 표가 {len(tb.rows)-1}행이다. "
+                             f"상위 10개까지만 넣는다.")
+        if "gen_id" in h and len(tb.rows) > 11:
+            fails.append(f"[표 과다] 생성 분자 표가 {len(tb.rows)-1}행이다. "
+                         f"상위 10개까지만 넣는다.")
 
     # 7. skill 폴더 오염
     extra = [p.name for p in HERE.iterdir() if p.name not in SKILL_ALLOWED]
