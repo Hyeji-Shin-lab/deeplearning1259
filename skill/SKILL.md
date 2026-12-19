@@ -47,6 +47,33 @@ python verify_report.py
   "~로 표기한다", "~섞지 않는다" 같은 **지시문이 보고서 본문·표 설명·그림
   설명에 나타나면 안 된다.** 지시는 따르되, 지시한 문장 자체는 쓰지 않는다.
   보고서는 독자에게 연구를 설명하는 글이다. 작성 규칙을 설명하는 글이 아니다.
+- **자료에 없는 범위를 만들어 내지 않는다.** "값 범위" 절의 범위는
+  **최종 후보 20개**(와 생성 분자 최종 후보 20개)의 것이다. 도킹 후보
+  2,500개나 유사도 선별 2만 개의 범위는 자료에 없으므로 쓰지 않는다.
+  실제로 "도킹 후보 2,500개의 선택성 범위는 1.82~2.38" 이라고 잘못 쓴 적이 있다.
+- **BRICS 의 영문 전개는 Breaking of Retrosynthetically Interesting Chemical
+  Substructures 다.** Subspaces 로 쓰면 틀린다. 약자를 풀어 쓸 때 이 철자를
+  그대로 옮긴다.
+- **같은 문단에서 한 문장을 다른 말로 되풀이하지 않는다.** 실제로 났던 중복이다.
+  "290만 개 전체를 도킹할 수 없으므로 … 도킹은 최종 선별 단계에 배정했다" 뒤에
+  "290만 개 전부를 도킹하기에는 GPU 시간과 메모리가 턱없이 부족하므로 … 도킹을
+  뒤에 배치해" 를 또 썼다. 둘은 같은 말이다. 하나만 남긴다.
+  `290만` 또는 `2,897,819` 을 근거로 드는 문장은 3장에 **한 번만** 쓴다.
+- **"결과, … 한 결과," 처럼 같은 말을 두 번 넣지 않는다.** 실제로 났던 문장이다.
+  "선택성 분석 결과, Chemprop이 산출한 … 정의한 결과, …" -> 한 번만 쓴다.
+- **최종 후보 20개의 범위(활성·선택성·CNN affinity)는 5장에서 한 번만 쓴다.**
+  4장에서 미리 쓰지 않는다. 4.4 에서는 그림 5 에서 읽어낼 수 있는 사실을 쓴다.
+- BRICS 를 풀어 쓸 때는 **분자를 역합성 관점에서 의미 있는 조각으로 자르고
+  다시 조합하는 방법**이라고 쓴다. "조각 공간을 깨뜨린다" 처럼 쓰지 않는다.
+- 수의 범위는 물결표로 통일한다. `250~550`, `17~40` 처럼 쓴다. `250-550` 으로
+  쓰지 않는다.
+- **계산 자원 제약은 3장에서 한 번만 쓴다.** 290만 개를 전부 도킹할 수 없다는
+  설명을 한 문단 안에서 두 번 하지 않는다.
+- 뺄셈 기호와 붙임표는 **보통 하이픈(-)** 으로 쓴다. 유니코드 빼기표(U+2212)나
+  en dash 를 쓰지 않는다. `logP -1~5`, `-8.97`, `JAK1-3` 처럼 쓴다.
+- **참고문헌은 8장의 목록을 글자 그대로 옮겨 적는다.** 문헌을 더하거나 빼거나
+  고치지 않는다. 저자, 학술지, 권·호, 쪽, 연도, DOI 를 바꾸지 않는다.
+  기억에 있는 다른 논문을 끼워 넣지 않는다. 본문에는 인용 번호를 달지 않는다.
 - 약물 이름 `deucravacitinib` 은 영문 소문자로만 적는다. 한글 음차나 괄호
   병기를 하지 않는다. (이 규칙을 보고서 안에 설명하지 않는다.)
 - **본문 글자 크기 11pt 고정.**
@@ -124,7 +151,23 @@ skill/
 
 ## 3. 보고서 구성 (분량은 상한)
 
-**소제목은 아래 일곱 개와 4장의 소절(4.1~4.6)뿐이다.**
+**보고서 맨 앞에 제목을 넣는다.** 1장 서론보다 앞이다. 제목은 아래 한 줄을
+글자 그대로 쓴다. 바꾸거나 줄이지 않는다.
+
+> TYK2 알로스테릭 억제제 가상 스크리닝 및 신규 후보 도출을 위한 딥러닝 기반 계산 연구
+
+제목 바로 아래 줄에 소속과 작성자를 넣는다. 아래 한 줄을 글자 그대로 쓴다.
+
+> 덕성여자대학교 AI신약학과 20251259 신혜지
+
+제목은 가운데 정렬하고 16pt 굵게 한다. 소속·작성자 줄도 가운데 정렬하고 11pt
+보통 굵기로 한다. 날짜나 부제를 덧붙이지 않는다. 표지를 따로 만들지 않는다.
+제목과 작성자 줄 다음에 바로 1장 서론이 온다.
+
+**4장에는 소절 제목 4.1 ~ 4.6 을 반드시 붙인다.** 아래 4장 항목의 여섯 가지가
+각각 4.1, 4.2, … 4.6 이다. 소절 없이 통으로 이어 쓰지 않는다.
+
+**소제목은 아래 여덟 개와 4장의 소절(4.1~4.6)뿐이다.**
 5장, 6장, 7장에는 **소절을 만들지 않는다.** 5.1, 6.1, 7.1 같은 제목을 쓰지 않고
 문단으로 이어 쓴다. 소제목이 늘면 여백이 늘어 쪽수가 불어난다.
 실제로 소절을 쪼갰다가 12장이 17장이 된 적이 있다.
@@ -274,7 +317,52 @@ skill/
      라이브러리(ZINC, Enamine REAL 등) 추가와 외부 검증셋 사용을 한 문장으로 적는다.
 - 결론에서는 ChEMBL 유래 후보가 기존 지식의 재확인에 가깝고,
   새로운 화학 공간을 실제로 탐색한 것은 BRICS 생성 분자 쪽이라는 점을 쓴다.
-- 결론은 **5문장 이내**.
+- 결론은 **3~5문장**. 한 문장으로 끝내지 않는다. 마지막 문단에 아래 세 가지를
+  각각 한 문장으로 쓴다. ① ChEMBL 유래 후보는 기존 지식의 재확인에 가깝다
+  ② 새로운 화학 공간을 실제로 탐색한 것은 BRICS 생성 분자 쪽이며, 선택성과
+  도킹 점수에서 더 나은 경향을 보였다 ③ 모든 결과가 계산 예측이므로 실험
+  검증이 필요하다.
+
+### 8. 참고문헌 — 1장 이내
+
+마지막 장으로 넣는다. 제목은 "8. 참고문헌" 이다.
+**아래 16개를 번호와 순서 그대로 옮겨 적는다.** 한 항목을 한 문단으로 둔다.
+각 항목은 `[번호]` 로 시작한다. 내용을 요약하거나 줄이지 않는다.
+여기 없는 문헌을 추가하지 않는다.
+
+[1] ChEMBL 데이터베이스. Zdrazil, B. et al. The ChEMBL Database in 2023: a drug discovery platform spanning multiple bioactivity data types and time periods. Nucleic Acids Research, 52(D1), D1180-D1192 (2024). doi:10.1093/nar/gkad1004
+
+[2] TYK2 JH2 알로스테릭 억제와 deucravacitinib. Wrobleski, S. T. et al. Highly Selective Inhibition of Tyrosine Kinase 2 (TYK2) for the Treatment of Autoimmune Diseases: Discovery of the Allosteric Inhibitor BMS-986165. Journal of Medicinal Chemistry, 62(20), 8973-8995 (2019). doi:10.1021/acs.jmedchem.9b00444
+
+[3] 타겟 단백질 구조. RCSB Protein Data Bank, PDB ID 8S9A. https://www.rcsb.org/structure/8S9A
+
+[4] 화학 구조 처리. RDKit: Open-source cheminformatics. https://www.rdkit.org
+
+[5] 물성 필터 기준. Lipinski, C. A. et al. Experimental and computational approaches to estimate solubility and permeability in drug discovery and development settings. Advanced Drug Delivery Reviews, 23(1-3), 3-25 (1997). doi:10.1016/S0169-409X(96)00423-1
+
+[6] 물성 필터 기준. Veber, D. F. et al. Molecular Properties That Influence the Oral Bioavailability of Drug Candidates. Journal of Medicinal Chemistry, 45(12), 2615-2623 (2002). doi:10.1021/jm020017n
+
+[7] 약물유사성 지표 QED. Bickerton, G. R. et al. Quantifying the chemical beauty of drugs. Nature Chemistry, 4(2), 90-98 (2012). doi:10.1038/nchem.1243
+
+[8] Morgan 지문과 Tanimoto 유사도. Rogers, D., Hahn, M. Extended-Connectivity Fingerprints. Journal of Chemical Information and Modeling, 50(5), 742-754 (2010). doi:10.1021/ci100050t
+
+[9] Random Forest 베이스라인 구현. Pedregosa, F. et al. Scikit-learn: Machine Learning in Python. Journal of Machine Learning Research, 12, 2825-2830 (2011).
+
+[10] 활성 예측 모델 Chemprop D-MPNN. Heid, E. et al. Chemprop: A Machine Learning Package for Chemical Property Prediction. Journal of Chemical Information and Modeling, 64(1), 9-17 (2024). doi:10.1021/acs.jcim.3c01250
+
+[11] 도킹 프로그램 GNINA. McNutt, A. T. et al. GNINA 1.0: molecular docking with deep learning. Journal of Cheminformatics, 13, 43 (2021). doi:10.1186/s13321-021-00522-2
+
+[12] 도킹 스코어링 함수 Vina. Trott, O., Olson, A. J. AutoDock Vina: Improving the speed and accuracy of docking with a new scoring function, efficient optimization, and multithreading. Journal of Computational Chemistry, 31(2), 455-461 (2010). doi:10.1002/jcc.21334
+
+[13] ADMET 예측 플랫폼. Swanson, K. et al. ADMET-AI: a machine learning ADMET platform for evaluation of large-scale chemical libraries. Bioinformatics, 40(7), btae416 (2024). doi:10.1093/bioinformatics/btae416
+
+[14] 구조 생성에 사용한 BRICS 규칙. Degen, J., Wegscheid-Gerlach, C., Zaliani, A., Rarey, M. On the Art of Compiling and Using 'Drug-Like' Chemical Fragment Spaces. ChemMedChem, 3(10), 1503-1507 (2008). doi:10.1002/cmdc.200800178
+
+[15] 합성 접근성 점수 SAscore. Ertl, P., Schuffenhauer, A. Estimation of synthetic accessibility score of drug-like molecules based on molecular complexity and fragment contributions. Journal of Cheminformatics, 1, 8 (2009). doi:10.1186/1758-2946-1-8
+
+[16] 시각화 도구. Hunter, J. D. Matplotlib: A 2D Graphics Environment. Computing in Science & Engineering, 9(3), 90-95 (2007). doi:10.1109/MCSE.2007.55
+
+참고문헌은 본문 글자 수에 넣지 않는다. 검사 스크립트가 따로 센다.
 
 ## 3-1. 선택한 값의 근거 (반드시 본문에 쓴다)
 
@@ -291,7 +379,7 @@ skill/
 | 도킹 후보 2,500개 | GNINA 도킹은 RTX 4060 한 대에서 **2,500개에 약 3.4시간**이 걸렸다. 감당 가능한 계산량을 고려해 선택성 상위 2,500개로 제한하였다. |
 | ADMET 하드 필터 (hERG ≤ 0.7, Ames ≤ 0.7, log S ≥ -6.0, QED ≥ 0.4) | hERG 와 Ames 는 ADMET-AI 가 내는 **확률값**이며 0.7 을 상한으로 삼았다. log S -6.0 은 약 **1 μmol/L** 용해도, QED 0.4 는 약물유사성 하한이다. **본 연구에서 설정한 기준**이라고 쓴다. 공인된 표준이라고 쓰지 않는다. |
 | 최종 후보 20개 | Pareto front 93개를 모두 다루기 어려워, **선택성 → 도킹 점수 → 예측 활성 순으로 정렬**하여 상위 20개를 골랐다. |
-| BRICS 생성 2,000개 중 400개 도킹 | 도킹 계산량을 고려해 **선택성 상위 400개**만 도킹으로 넘겼다. 2단계와 같은 깔때기 방식이다. |
+| BRICS 생성 2,000개 중 400개 도킹 | 도킹 계산량을 고려해 **선택성 상위 400개**만 도킹으로 넘겼다. 2단계와 같은 깔때기 방식이다. **이 근거를 본문이나 표에 반드시 쓴다.** 흐름도에 `상위 400 선별` 이라고만 적고 이유를 빠뜨린 적이 있다. |
 
 유사도 선별을 생성 분자에 적용하지 않은 이유는 이렇게 쓴다.
 **유사도 선별은 알려진 활성 화합물과 닮은 것을 찾는 단계이므로, 새로운 골격을
@@ -418,6 +506,17 @@ docx 를 만들 수 없는 환경이면 `report/report.md` 로 저장하고,
     기준값이나 개수를 적은 자리마다 왜 그 값인지가 한 문장 붙어 있는가.
 28. 유사도 하한 0.395 를 선별 기준처럼 쓰지 않았는가.
     (2만 개를 자른 결과로 정해진 값이다.)
+36. 생성 분자 400개만 도킹한 이유가 본문이나 표에 적혀 있는가.
+37. 3장에서 계산 자원 제약을 같은 문단 안에서 두 번 말하지 않았는가.
+38. 결론 마지막 문단이 세 문장 이상인가.
+35. 제목 아래에 "덕성여자대학교 AI신약학과 20251259 신혜지" 줄이 있는가.
+31. **보고서 맨 앞에 제목 줄이 있는가.** "1. 서론" 으로 시작하지 않는가.
+32. 4장에 소절 제목 4.1 ~ 4.6 이 모두 있는가.
+33. BRICS 를 Substructures 로 적었는가(Subspaces 가 아니다).
+34. 자료에 없는 집단의 범위를 쓰지 않았는가(2,500개의 선택성 범위 등).
+29. **참고문헌 16개가 8장에 번호 순서대로 모두 들어갔는가.**
+    저자·학술지·연도·DOI 를 지침의 목록과 글자 그대로 대조했는가.
+30. 지침에 없는 문헌을 지어내 넣지 않았는가. 본문에 인용 번호를 달지 않았는가.
 23. 그림을 matplotlib 으로 그렸다는 서술이 방법 절에 있는가.
 24. **`python verify_report.py` 를 실행해 "검사 통과" 를 확인했는가.**
     이 항목을 건너뛰고 끝내지 않는다.

@@ -139,6 +139,10 @@ def collect_text(doc) -> tuple[str, list[tuple[str, str]]]:
     return "\n".join(u[1] for u in units), units
 
 
+
+def units_all_text(units):
+    return [t for _, t in units]
+
 def main() -> int:
     if not REPORT.exists():
         print(f"보고서가 없습니다: {REPORT}")
@@ -241,10 +245,90 @@ def main() -> int:
     # 8. 분량 — 소절이 늘면 여백이 늘어 쪽수가 불어난다. 글자 수로 가늠한다.
     body = [t for s, t in units if s == "본문"]
     n_char = sum(len(t) for t in body
-                 if not re.match(r"\s*(그림|표)\s*\d+\.", t))
+                 if not re.match(r"\s*(그림|표)\s*\d+\.", t)
+                 and not re.match(r"\s*\[\d+\]", t)
+                 and not re.match(r"\s*8\.?\s*참고문헌", t))
     if n_char > 6500:
         fails.append(f"[분량] 본문이 {n_char:,}자다. 6,500자 이내로 줄인다. "
                      f"(약 12~14장에 해당한다. 설명을 표로 옮기거나 문장을 줄인다.)")
+
+    # 9-1. 제목 / 4장 소절 / 철자 / 없는 범위
+    first = body[0] if body else ""
+    if re.match(r"\s*1\.?\s*서론", first) or not body:
+        fails.append("[제목] 보고서 맨 앞에 제목 줄이 없다. "
+                     "SKILL.md 3절의 제목 한 줄을 서론보다 앞에 넣는다.")
+    if "선택성 상위 400" not in whole.replace(" ", "") and \
+       "선택성상위400" not in whole.replace(" ", ""):
+        fails.append("[근거 누락] 생성 분자 400개만 도킹한 이유가 없다. "
+                     "'도킹 계산량을 고려해 선택성 상위 400개만 넘겼다' 를 쓴다.")
+    cost_sent = []
+    for t in body:
+        for sent in re.split(r"(?<=다)\.\s*", t):
+            if re.search(r"290만|2,897,819", sent) and re.search(
+                    r"도킹|GPU|자원|계산량|메모리", sent):
+                cost_sent.append(sent.strip()[:40])
+    if len(cost_sent) > 1:
+        fails.append(f"[중복] 290만 개를 도킹할 수 없다는 말이 {len(cost_sent)}번 나온다. "
+                     f"한 번만 쓴다: {' / '.join(cost_sent)}")
+    if re.search(r"결과[,，][^.\n]{0,60}결과[,，]", whole):
+        fails.append("[중복] 한 문장에 '결과,' 가 두 번 들어갔다. 한 번만 쓴다.")
+    if whole.count("1.82~2.38") + whole.count("1.82 ~ 2.38") > 1:
+        fails.append("[중복] 최종 후보 선택성 범위를 두 번 썼다. 5장에서 한 번만 쓴다.")
+    if re.search(r"250-550|17-40|\d-\d+\s*(Å|개)", whole):
+        warns.append("[표기] 수의 범위는 물결표로 통일한다(250~550).")
+    tail = [t for t in body if not re.match(r"\s*(그림|표)\s*\d+\.", t)
+            and not re.match(r"\s*\[\d+\]", t)
+            and not re.match(r"\s*\d\.?\d?\s*(참고문헌|한계와 결론)", t)]
+    if tail and len(re.findall(r"다\.", tail[-1])) < 3:
+        fails.append("[결론] 결론 마지막 문단이 세 문장보다 짧다. "
+                     "재확인·신규 탐색·실험 검증 세 가지를 각각 한 문장으로 쓴다.")
+
+    if "20251259" not in whole or "신혜지" not in whole:
+        fails.append("[작성자] 제목 아래 \"덕성여자대학교 AI신약학과 20251259 신혜지\" "
+                     "줄이 없다.")
+    sub4 = sorted({m.group(1) for t in units_all_text(units)
+                   for m in [re.match(r"\s*(4\.\d)", t)] if m})
+    if len(sub4) < 6:
+        fails.append(f"[소절] 4장 소절 제목이 {len(sub4)}개다. 4.1~4.6 여섯 개를 모두 붙인다.")
+    if "Subspaces" in whole:
+        fails.append("[철자] BRICS 는 Breaking of Retrosynthetically Interesting "
+                     "Chemical Substructures 다. Subspaces 로 쓰지 않는다.")
+    for m in re.finditer(r"2,500개[^.\n]{0,20}범위", whole):
+        fails.append("[없는 범위] 도킹 후보 2,500개의 범위는 자료에 없다. "
+                     "범위는 최종 후보 20개의 값이다.")
+        break
+    bad_dash = [ch for ch in ("\u2212", "\u2013") if ch in whole]
+    if bad_dash:
+        warns.append("[기호] 유니코드 빼기표나 en dash 가 섞였다. 보통 하이픈으로 통일한다.")
+
+    # 9. 참고문헌
+    ref_items = [t for t in body if re.match(r"\s*\[\d+\]", t)]
+    if "참고문헌" not in whole:
+        fails.append("[참고문헌] 8장 참고문헌이 없다. SKILL.md 3절 8장의 "
+                     "16개 목록을 그대로 옮겨 적는다.")
+    elif len(ref_items) != 16:
+        fails.append(f"[참고문헌] 항목이 {len(ref_items)}개다. 16개여야 한다. "
+                     f"각 항목은 [번호] 로 시작하는 한 문단이다.")
+    else:
+        nums = [int(re.match(r"\s*\[(\d+)\]", t).group(1)) for t in ref_items]
+        if nums != list(range(1, 17)):
+            fails.append(f"[참고문헌] 번호가 1~16 순서가 아니다: {nums}")
+    REQUIRED_DOI = [
+        "10.1093/nar/gkad1004",
+        "10.1021/acs.jcim.3c01250",
+        "10.1186/s13321-021-00522-2",
+        "10.1093/bioinformatics/btae416",
+        "10.1002/cmdc.200800178",
+        "10.1021/acs.jmedchem.9b00444",
+    ]
+    miss_doi = [d for d in REQUIRED_DOI if d not in whole]
+    if miss_doi:
+        fails.append(f"[참고문헌] DOI 가 지침과 다르거나 빠졌다: {', '.join(miss_doi)}  "
+                     f"-> 목록을 글자 그대로 옮긴다.")
+    if re.search(r"52\(D1\)", whole) and "2023\)" in whole:
+        pass
+    if "D1180" in whole and "(2023)" in whole.replace(" ", ""):
+        warns.append("[참고문헌] ChEMBL 문헌 연도는 2024 다. 2023 으로 적지 않았는지 확인한다.")
 
     subs = [p.text.strip() for p in doc.paragraphs
             if p.style.name.startswith("Heading")
